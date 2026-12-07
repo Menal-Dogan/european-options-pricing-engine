@@ -5,6 +5,7 @@ from greeks import bs_greeks
 from implied_volatility import implied_volatility
 from monte_carlo import empirical_variance_reduction
 from pricing import bs_price
+import math
 
 
 def main() -> None:
@@ -21,7 +22,7 @@ def main() -> None:
     print(f"Params: S={S}, K={K}, T={T}, r={r}, sigma={sigma}")
     print(f"Call Price: {call_bs:.6f} | Put Price: {put_bs:.6f}")
     print(f"Put-Call Parity Residual (C - P - (S - K*exp(-rT))): "
-          f"{abs((call_bs - put_bs) - (S - K * (2.718281828459045 ** (-r * T)))):.2e}")
+          f"{abs((call_bs - put_bs) - (S - K * math.exp(-r * T))):.2e}")
 
     print("\n=== Analytical Greeks (Call / Put) ===")
     for name in ("delta", "gamma", "vega", "theta", "rho"):
@@ -30,9 +31,9 @@ def main() -> None:
     print(f"\n=== Monte Carlo vs Antithetic Variates (N={n_paths:,}, seed={seed}) ===")
     for opt in ("call", "put"):
         std_res, anti_res, vrf = empirical_variance_reduction(S, K, T, r, sigma, opt, n_paths, seed)
-        print(f"[{opt.upper()}] Standard MC  : {std_res.price:.6f} ± {1.959964 * std_res.std_error:.6f} "
+        print(f"[{opt.upper()}] Standard MC  : {std_res.price:.6f} ± {std_res.ci_upper * std_res.std_error:.6f} "
               f"(SE={std_res.std_error:.6f})")
-        print(f"[{opt.upper()}] Antithetic MC: {anti_res.price:.6f} ± {1.959964 * anti_res.std_error:.6f} "
+        print(f"[{opt.upper()}] Antithetic MC: {anti_res.price:.6f} ± {std_res.ci_upper * anti_res.std_error:.6f} "
               f"(SE={anti_res.std_error:.6f}) | VRF={vrf:.2f}x")
 
     iv_call = implied_volatility(call_bs, S, K, T, r, "call")
