@@ -31,9 +31,9 @@ def main() -> None:
     print(f"\n=== Monte Carlo vs Antithetic Variates (N={n_paths:,}, seed={seed}) ===")
     for opt in ("call", "put"):
         std_res, anti_res, vrf = empirical_variance_reduction(S, K, T, r, sigma, opt, n_paths, seed)
-        print(f"[{opt.upper()}] Standard MC  : {std_res.price:.6f} ± {std_res.ci_upper * std_res.std_error:.6f} "
+        print(f"[{opt.upper()}] Standard MC  : {std_res.price:.6f} ± {std_res.ci_upper - std_res.price:.6f} "
               f"(SE={std_res.std_error:.6f})")
-        print(f"[{opt.upper()}] Antithetic MC: {anti_res.price:.6f} ± {std_res.ci_upper * anti_res.std_error:.6f} "
+        print(f"[{opt.upper()}] Antithetic MC: {anti_res.price:.6f} ± {anti_res.ci_upper - anti_res.price:.6f} "
               f"(SE={anti_res.std_error:.6f}) | VRF={vrf:.2f}x")
 
     iv_call = implied_volatility(call_bs, S, K, T, r, "call")
